@@ -35,10 +35,10 @@ def create_hubspot_contact(state: OnboardingState) -> dict:
         },
         "Authorization": f"Bearer {os.environ['HUBSPOT_API_KEY']}",
     })
-    if result.get("status_code") == 409 and "Existing ID:" in result.get("data", {}).get("message", ""):
+    if (result or {}).get("status_code") == 409 and "Existing ID:" in (result or {}).get("data", {}).get("message", ""):
         msg = result["data"]["message"]
         contact_id = msg.split("Existing ID: ")[1].split()[0]
-    elif result.get("status_code") not in (200, 201):
+    elif (result or {}).get("status_code") not in (200, 201):
         raise RuntimeError(f"HubSpot contact create failed: {result}")
     else:
         contact_id = (result or {}).get("id") or (result or {}).get("data", {}).get("id")
